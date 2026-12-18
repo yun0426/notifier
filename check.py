@@ -8,6 +8,7 @@ URL = os.environ.get("TARGET_URL", "").strip().rstrip("/")
 VARIANT = os.environ.get("TARGET_VARIANT", "").strip()
 WEBHOOK = os.environ.get("WEBHOOK_URL", "").strip()
 TEST = os.environ.get("TEST_MODE", "").lower() in ("1", "true", "yes")
+WEEKLY = os.environ.get("WEEKLY", "").lower() == "true"
 STATE = Path(__file__).parent / "state.json"
 
 HEADERS = {
@@ -48,6 +49,8 @@ def main():
         title, v = get_item()
     except Exception as e:
         print("error:", type(e).__name__)
+        if WEEKLY:
+            notify("⚠️ 每週回報：這次檢查失敗了，請到 GitHub 看執行紀錄")
         sys.exit(1)
 
     ok = bool(v.get("available"))
@@ -60,6 +63,9 @@ def main():
 
     if ok and not prev:
         notify(f"@everyone 🎉 {title} - {v.get('title', '')} 有貨了！\n{URL}")
+
+    if WEEKLY:
+        notify("🟢 每週回報：監看中，" + ("目前有貨" if ok else "目前還沒貨"))
 
     STATE.write_text(json.dumps({"available": ok}) + "\n")
 
