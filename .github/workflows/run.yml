@@ -3,6 +3,7 @@ name: run
 on:
   schedule:
     - cron: "*/5 * * * *"
+    - cron: "7 14 * * 0"
   workflow_dispatch:
     inputs:
       test:
@@ -27,6 +28,7 @@ jobs:
           TARGET_VARIANT: ${{ secrets.TARGET_VARIANT }}
           WEBHOOK_URL: ${{ secrets.WEBHOOK_URL }}
           TEST_MODE: ${{ github.event.inputs.test }}
+          WEEKLY: ${{ github.event.schedule == '7 14 * * 0' }}
         run: python3 check.py
       - run: |
           if [ -n "$(git status --porcelain state.json)" ]; then
